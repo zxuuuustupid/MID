@@ -1,0 +1,5 @@
+.vscode/settings.json
+__pycache__/
+MNIST_data/
+*.pkl
+saving_models/final_models/encoder_adv_addclean_MNIST_cls_simi_cyc217.pkl

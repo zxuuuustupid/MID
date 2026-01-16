@@ -22,7 +22,7 @@ import numpy as np
 from collections import OrderedDict
 import random
 # from frank_wolfe import FrankWolfe
-# from autoattack import AutoAttack
+from autoattack import AutoAttack
 import advertorch
 from advertorch.attacks import LinfPGDAttack, CarliniWagnerL2Attack, DDNL2Attack, SinglePixelAttack, LocalSearchAttack, SpatialTransformAttack,L1PGDAttack
 from autoattack import AutoAttack
@@ -44,10 +44,10 @@ LEARNING_RATE = 1e-3
 BATCH_SIZE = 256
 
 
-# def save_decoded_image(img, name):
-#     img = img.view(img.size(0), 3, 32, 32)
-#     save_image(img, name)
-#
+def save_decoded_image(img, name):
+    img = img.view(img.size(0), 3, 32, 32)
+    save_image(img, name)
+
 
 ###preprocess###
 transform = transforms.Compose(
@@ -79,65 +79,65 @@ testloader = DataLoader(
     shuffle=True
 )
 
+model = LeNet5().cuda().train()
 
-#
-# # pixel constrain
-# FGSM_N = advertorch.attacks.GradientSignAttack(predict=model, loss_fn=nn.CrossEntropyLoss(reduction="sum"))
-#
-# FGSM_T = advertorch.attacks.GradientSignAttack(predict=model, loss_fn=nn.CrossEntropyLoss(reduction="sum"),
-# targeted=True)
-#
-# MMT_N = advertorch.attacks.MomentumIterativeAttack(predict=model, loss_fn=nn.CrossEntropyLoss(), eps=0.3, nb_iter=40,
-#                                                    decay_factor=1.0, eps_iter=0.01,
-#                                                    clip_min=0.0, clip_max=1.0, targeted=False)
-# MMT_T = advertorch.attacks.MomentumIterativeAttack(predict=model, loss_fn=nn.CrossEntropyLoss(), eps=0.3, nb_iter=40,
-#                                                    decay_factor=1.0, eps_iter=0.01,
-#                                                    clip_min=0.0, clip_max=1.0, targeted=True)
-# BIM_N = advertorch.attacks.LinfBasicIterativeAttack(predict=model, loss_fn=nn.CrossEntropyLoss(), eps=0.3, nb_iter=40,
-#                                                     eps_iter=0.05,
-#                                                     clip_min=0.0, clip_max=1.0, targeted=False)
-# BIM_T = advertorch.attacks.LinfBasicIterativeAttack(predict=model, loss_fn=nn.CrossEntropyLoss(), eps=0.5, nb_iter=40,
-#                                                     eps_iter=0.05,
-#                                                     clip_min=0.0, clip_max=1.0, targeted=True)
-#
-# PGD_N = LinfPGDAttack(
-#             model, loss_fn=nn.CrossEntropyLoss(reduction="sum"), eps=0.30,
-#             nb_iter=40, eps_iter=0.01, rand_init=True, clip_min=0.0, clip_max=1.0, targeted=False)
-#
-# PGD_T = LinfPGDAttack(
-#             model, loss_fn=nn.CrossEntropyLoss(reduction="sum"), eps=0.50,
-#             nb_iter=40, eps_iter=0.01, rand_init=True, clip_min=0.0, clip_max=1.0, targeted=True)
-#
-#
-# CW_N = CarliniWagnerL2Attack(
-#     model, 10, clip_min=0.0, clip_max=1.0, max_iterations=500, confidence=1, initial_const=1, learning_rate=1e-2,
-#     binary_search_steps=4, targeted=False)
-#
-# CW_T = CarliniWagnerL2Attack(
-#     model, 10, clip_min=0.0, clip_max=1.0, max_iterations=500, confidence=1, initial_const=1, learning_rate=1e-2,
-#     binary_search_steps=4, targeted=True)
-#
-# DDN = DDNL2Attack(model, nb_iter=100, gamma=0.05, init_norm=1.0, quantize=True, levels=256, clip_min=0.0,
-#                         clip_max=1.0, targeted=False, loss_fn=None)
-#
-# STA = SpatialTransformAttack(
-#     model, 10, clip_min=0.0, clip_max=1.0, max_iterations=5000, search_steps=20, targeted=False)
-#
-# AA_N = AutoAttack(model, norm='Linf', eps=0.3, version='standard')
-#
-# JSMA_T = advertorch.attacks.JacobianSaliencyMapAttack(predict=model, num_classes=10, clip_min=0.0, clip_max=1.0,
-#                                                     loss_fn=None, theta=1.0, gamma=1.0,
-#                                                     comply_cleverhans=False)
-#
-# # spatial constrain
-# # DDN
-# DDN_N = DDNL2Attack(model, nb_iter=100, gamma=0.05, init_norm=1.0, quantize=True, levels=256, clip_min=0.0,
-#                         clip_max=1.0, targeted=False, loss_fn=None)
-#
-#
-# # STA
-# STA_N = SpatialTransformAttack(
-#     model, 10, clip_min=0.0, clip_max=1.0, max_iterations=5000, search_steps=20, targeted=False)
+# pixel constrain
+FGSM_N = advertorch.attacks.GradientSignAttack(predict=model, loss_fn=nn.CrossEntropyLoss(reduction="sum"))
+
+FGSM_T = advertorch.attacks.GradientSignAttack(predict=model, loss_fn=nn.CrossEntropyLoss(reduction="sum"),
+targeted=True)
+
+MMT_N = advertorch.attacks.MomentumIterativeAttack(predict=model, loss_fn=nn.CrossEntropyLoss(), eps=0.3, nb_iter=40,
+                                                   decay_factor=1.0, eps_iter=0.01,
+                                                   clip_min=0.0, clip_max=1.0, targeted=False)
+MMT_T = advertorch.attacks.MomentumIterativeAttack(predict=model, loss_fn=nn.CrossEntropyLoss(), eps=0.3, nb_iter=40,
+                                                   decay_factor=1.0, eps_iter=0.01,
+                                                   clip_min=0.0, clip_max=1.0, targeted=True)
+BIM_N = advertorch.attacks.LinfBasicIterativeAttack(predict=model, loss_fn=nn.CrossEntropyLoss(), eps=0.3, nb_iter=40,
+                                                    eps_iter=0.05,
+                                                    clip_min=0.0, clip_max=1.0, targeted=False)
+BIM_T = advertorch.attacks.LinfBasicIterativeAttack(predict=model, loss_fn=nn.CrossEntropyLoss(), eps=0.5, nb_iter=40,
+                                                    eps_iter=0.05,
+                                                    clip_min=0.0, clip_max=1.0, targeted=True)
+
+PGD_N = LinfPGDAttack(
+            model, loss_fn=nn.CrossEntropyLoss(reduction="sum"), eps=0.30,
+            nb_iter=40, eps_iter=0.01, rand_init=True, clip_min=0.0, clip_max=1.0, targeted=False)
+
+PGD_T = LinfPGDAttack(
+            model, loss_fn=nn.CrossEntropyLoss(reduction="sum"), eps=0.50,
+            nb_iter=40, eps_iter=0.01, rand_init=True, clip_min=0.0, clip_max=1.0, targeted=True)
+
+
+CW_N = CarliniWagnerL2Attack(
+    model, 10, clip_min=0.0, clip_max=1.0, max_iterations=500, confidence=1, initial_const=1, learning_rate=1e-2,
+    binary_search_steps=4, targeted=False)
+
+CW_T = CarliniWagnerL2Attack(
+    model, 10, clip_min=0.0, clip_max=1.0, max_iterations=500, confidence=1, initial_const=1, learning_rate=1e-2,
+    binary_search_steps=4, targeted=True)
+
+DDN = DDNL2Attack(model, nb_iter=100, gamma=0.05, init_norm=1.0, quantize=True, levels=256, clip_min=0.0,
+                        clip_max=1.0, targeted=False, loss_fn=None)
+
+STA = SpatialTransformAttack(
+    model, 10, clip_min=0.0, clip_max=1.0, max_iterations=5000, search_steps=20, targeted=False)
+
+AA_N = AutoAttack(model, norm='Linf', eps=0.3, version='standard')
+
+JSMA_T = advertorch.attacks.JacobianSaliencyMapAttack(predict=model, num_classes=10, clip_min=0.0, clip_max=1.0,
+                                                    loss_fn=None, theta=1.0, gamma=1.0,
+                                                    comply_cleverhans=False)
+
+# spatial constrain
+# DDN
+DDN_N = DDNL2Attack(model, nb_iter=100, gamma=0.05, init_norm=1.0, quantize=True, levels=256, clip_min=0.0,
+                        clip_max=1.0, targeted=False, loss_fn=None)
+
+
+# STA
+STA_N = SpatialTransformAttack(
+    model, 10, clip_min=0.0, clip_max=1.0, max_iterations=5000, search_steps=20, targeted=False)
 
 
 
@@ -146,54 +146,54 @@ testloader = DataLoader(
 '''
 
 # model = LeNet5().cuda().train()
-# targetlabel = torch.zeros(BATCH_SIZE).cuda()
-# targetlabel = targetlabel.to('cuda', dtype=torch.int64)
-# optimizer = torch.optim.Adam(model.parameters(), lr=0.001, betas=(0.9, 0.99))
-# criterion_cls = nn.CrossEntropyLoss()
-# train_loss = []
-# for epoch in range(NUM_EPOCHS):
-#     running_loss = 0.0
-#     for img, label in trainloader:
-#         targetlabel_temp = targetlabel[0:img.shape[0]]
-#         img, label = img.cuda(), label.cuda()
-#         optimizer.zero_grad()
-#         predict = model(img)
-#         loss = criterion_cls(predict, label)
-#         loss.backward()
-#         optimizer.step()
-#         running_loss += loss.item()
-#     loss = running_loss / len(trainloader)
-#     train_loss.append(loss)
-#     print('Epoch {} of {}, Train Loss: {:.6f}, '.format(epoch + 1, NUM_EPOCHS, loss))
-# torch.save(model, './saving_models/Revision/MNIST_LeNet5.pkl')
+targetlabel = torch.zeros(BATCH_SIZE).cuda()
+targetlabel = targetlabel.to('cuda', dtype=torch.int64)
+optimizer = torch.optim.Adam(model.parameters(), lr=0.001, betas=(0.9, 0.99))
+criterion_cls = nn.CrossEntropyLoss()
+train_loss = []
+for epoch in range(NUM_EPOCHS):
+    running_loss = 0.0
+    for img, label in trainloader:
+        targetlabel_temp = targetlabel[0:img.shape[0]]
+        img, label = img.cuda(), label.cuda()
+        optimizer.zero_grad()
+        predict = model(img)
+        loss = criterion_cls(predict, label)
+        loss.backward()
+        optimizer.step()
+        running_loss += loss.item()
+    loss = running_loss / len(trainloader)
+    train_loss.append(loss)
+    print('Epoch {} of {}, Train Loss: {:.6f}, '.format(epoch + 1, NUM_EPOCHS, loss))
+torch.save(model, './saving_models/Revision/MNIST_LeNet5.pkl')
 
 
 '''
 训练教师模型
 '''
-# lenet_mnist_aotoencoder = LeNet5_autoencoder().cuda()
-# lenet_mnist_aotoencoder.train()
-# optimizer = torch.optim.Adam(lenet_mnist_aotoencoder.parameters(), lr=0.0001, betas=(0.9, 0.99))
-# criterion_cls = nn.CrossEntropyLoss()
-# criterion_rec = nn.MSELoss()
-# train_loss = []
-# for epoch in range(200):
-#     running_loss = 0.0
-#     for img, label in trainloader:
-#         img, label = img.cuda(), label.cuda()
-#         optimizer.zero_grad()
-#         predict, img_rec = lenet_mnist_aotoencoder(img)
-#
-#         cls_loss, rec_loss = criterion_cls(predict, label), criterion_rec(img_rec, img)
-#         loss = cls_loss + rec_loss
-#         loss.backward()
-#         optimizer.step()
-#         running_loss += loss.item()
-#     loss = running_loss / len(trainloader)
-#     train_loss.append(loss)
-#     print('Epoch {} of {}, Train Loss: {:.6f}, Cls Loss: {}, Rec_loss: {}'.format(epoch + 1, NUM_EPOCHS, loss, cls_loss, rec_loss ))
-#
-# torch.save(lenet_mnist_aotoencoder, './saving_models/LeNet5_MNIST_AE.pkl')
+lenet_mnist_aotoencoder = LeNet5_autoencoder().cuda()
+lenet_mnist_aotoencoder.train()
+optimizer = torch.optim.Adam(lenet_mnist_aotoencoder.parameters(), lr=0.0001, betas=(0.9, 0.99))
+criterion_cls = nn.CrossEntropyLoss()
+criterion_rec = nn.MSELoss()
+train_loss = []
+for epoch in range(200):
+    running_loss = 0.0
+    for img, label in trainloader:
+        img, label = img.cuda(), label.cuda()
+        optimizer.zero_grad()
+        predict, img_rec = lenet_mnist_aotoencoder(img)
+
+        cls_loss, rec_loss = criterion_cls(predict, label), criterion_rec(img_rec, img)
+        loss = cls_loss + rec_loss
+        loss.backward()
+        optimizer.step()
+        running_loss += loss.item()
+    loss = running_loss / len(trainloader)
+    train_loss.append(loss)
+    print('Epoch {} of {}, Train Loss: {:.6f}, Cls Loss: {}, Rec_loss: {}'.format(epoch + 1, NUM_EPOCHS, loss, cls_loss, rec_loss ))
+
+torch.save(lenet_mnist_aotoencoder, './saving_models/LeNet5_MNIST_AE.pkl')
 
 
 
